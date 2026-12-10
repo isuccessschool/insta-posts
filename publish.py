@@ -13,8 +13,8 @@ def api(path,params=None,post=False):
     try:
         with urllib.request.urlopen(urllib.request.Request(url,data=data if post else None),timeout=60) as r: return json.load(r)
     except urllib.error.HTTPError as e: raise RuntimeError(e.read().decode())
-def wait(cid):
-    for _ in range(30):
+def wait(cid,n=30):
+    for _ in range(n):
         s=api(f"/{cid}",{"fields":"status_code"}).get("status_code")
         if s=="FINISHED": return
         if s in("ERROR","EXPIRED"): raise RuntimeError("container "+s)
@@ -22,6 +22,10 @@ def wait(cid):
     raise RuntimeError("container timeout")
 def publish(p):
     uid=os.environ["IG_USER_ID"]; base=os.environ["IMG_BASE"].rstrip("/")
+    if p.get("video"):  # Reel (mp4 in repo)
+        r=api(f"/{uid}/media",{"media_type":"REELS","video_url":f"{base}/{p['video']}","caption":p["caption"],"share_to_feed":"true"},True)
+        wait(r["id"],72)
+        return api(f"/{uid}/media_publish",{"creation_id":r["id"]},True)["id"]
     if p["images"]==1:  # single image post
         r=api(f"/{uid}/media",{"image_url":f"{base}/{p['path']}/01.jpg","caption":p["caption"]},True)
         wait(r["id"])
