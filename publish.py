@@ -4,7 +4,7 @@ import time,json,os,sys,time,datetime as dt,urllib.request,urllib.parse
 IST=dt.timezone(dt.timedelta(hours=5,minutes=30))
 G="https://graph.instagram.com/v21.0"
 DRY=os.environ.get("DRY_RUN")=="1"
-MAX_LATE_H=14  # GitHub cron is often delayed by hours; keep a long catch-up window
+MAX_LATE_H=72  # GitHub cron is often delayed by hours; keep a long catch-up window
 MAX_PER_RUN=3
 def api(path,params=None,post=False):
     p=dict(params or {}); p["access_token"]=os.environ.get("IG_TOKEN","")
@@ -52,6 +52,8 @@ def main():
         try:
             mid=publish(p); state[p["id"]]="posted "+mid; changed=True; print("POSTED",p["id"],mid)
         except Exception as e:
+            if "Error validating access token" in str(e) or '"code":190' in str(e):
+                print("TOKEN EXPIRED - keeping posts pending, stopping run"); break
             print("FAILED",p["id"],e); state[p["id"]]="failed: "+str(e)[:200]; changed=True
         done+=1
         if done>=MAX_PER_RUN: break
