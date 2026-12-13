@@ -411,5 +411,6 @@
  "GEO_R04": "posted 18383104282245209",
  "B3_D63_TM": "posted 18001253124118475",
  "B3_D63_PM": "posted 17901035361414824",
- "RP24A": "failed: {\"error\":{\"message\":\"Media ID is not available\",\"type\":\"OAuthException\",\"code\":9007,\"error_subcode\":2207027,\"is_transient\":false,\"error_user_title\":\"Cannot Publish\",\"error_user_msg\":\"The media is not "
+ "RP24A": "failed: {\"error\":{\"message\":\"Media ID is not available\",\"type\":\"OAuthException\",\"code\":9007,\"error_subcode\":2207027,\"is_transient\":false,\"error_user_title\":\"Cannot Publish\",\"error_user_msg\":\"The media is not ",
+ "SCI_R02": "posted 18123662644769092"
 }
