@@ -414,5 +414,6 @@
  "RP24A": "failed: {\"error\":{\"message\":\"Media ID is not available\",\"type\":\"OAuthException\",\"code\":9007,\"error_subcode\":2207027,\"is_transient\":false,\"error_user_title\":\"Cannot Publish\",\"error_user_msg\":\"The media is not ",
  "SCI_R02": "posted 18123662644769092",
  "CA_R06": "posted 18103147661395129",
- "HIS_R02": "posted 18082010738756220"
+ "HIS_R02": "posted 18082010738756220",
+ "RP24B": "posted 17961161601275370"
 }
