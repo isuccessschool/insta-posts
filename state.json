@@ -426,5 +426,6 @@
  "SCI_R03": "posted 18121817498098803",
  "B3_D64_TM": "posted 18081989879782640",
  "B3_D64_PM": "posted 18140957371739787",
- "RP25A": "failed: {\"error\":{\"message\":\"An unknown error has occurred.\",\"type\":\"OAuthException\",\"code\":1,\"fbtrace_id\":\"AaqlT0gVpYf7RVqXL565cle\"}}"
+ "RP25A": "failed: {\"error\":{\"message\":\"An unknown error has occurred.\",\"type\":\"OAuthException\",\"code\":1,\"fbtrace_id\":\"AaqlT0gVpYf7RVqXL565cle\"}}",
+ "CA_R07": "failed: {\"error\":{\"message\":\"An unknown error has occurred.\",\"type\":\"OAuthException\",\"code\":1,\"fbtrace_id\":\"A2qBlKdGRt9Mqc7y6K71H10\"}}"
 }
