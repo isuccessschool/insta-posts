@@ -510,5 +510,6 @@
  "RP29B": "failed: {\"error\":{\"message\":\"Media ID is not available\",\"type\":\"OAuthException\",\"code\":9007,\"error_subcode\":2207027,\"is_transient\":false,\"error_user_title\":\"Cannot Publish\",\"error_user_msg\":\"The media is not ",
  "LONG_001": "posted 18082434770724190",
  "B3_D68_T": "posted 18124513790518417",
- "SCI_R07": "posted 18115780535184781"
+ "SCI_R07": "posted 18115780535184781",
+ "B3_D68_P": "posted 17916872793409068"
 }
