@@ -554,5 +554,6 @@
  "B3_D70_P": "failed: {\"error\":{\"message\":\"Media ID is not available\",\"type\":\"OAuthException\",\"code\":9007,\"error_subcode\":2207027,\"is_transient\":false,\"error_user_title\":\"Cannot Publish\",\"error_user_msg\":\"The media is not ",
  "LONG_071": "posted 18138111283806459",
  "DEF_R03": "posted 17880823521650431",
- "GEO_R19": "posted 18443338540183786"
+ "GEO_R19": "posted 18443338540183786",
+ "LONG_073": "posted 17917111746568729"
 }
