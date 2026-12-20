@@ -550,5 +550,7 @@
  "AWD_R02": "posted 18000683700115436",
  "LONG_065": "posted 18022076270985709",
  "HIS_R09": "posted 18205668793382127",
- "B3_D70_T": "posted 18151036042578797"
+ "B3_D70_T": "posted 18151036042578797",
+ "B3_D70_P": "failed: {\"error\":{\"message\":\"Media ID is not available\",\"type\":\"OAuthException\",\"code\":9007,\"error_subcode\":2207027,\"is_transient\":false,\"error_user_title\":\"Cannot Publish\",\"error_user_msg\":\"The media is not ",
+ "LONG_071": "posted 18138111283806459"
 }
