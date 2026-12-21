@@ -41,7 +41,8 @@ def publish(p):
 
 # ---- Facebook Page Reels mirror (runs only if FB_PAGE_ID + FB_PAGE_TOKEN secrets exist) ----
 FBG="https://graph.facebook.com/v21.0"
-FB_MAX_PER_RUN=4
+FB_MAX_PER_RUN=2
+FB_LIVE_WINDOW_H=36  # backlog older than this is skipped until backfill is enabled on purpose
 def fbcall(url,params=None,headers=None,post=True):
     data=urllib.parse.urlencode(params or {}).encode() if post else None
     try:
@@ -64,8 +65,11 @@ def fb_publish(p):
     return vid
 def fb_mirror(posts,state):
     if not (os.environ.get("FB_PAGE_ID") and os.environ.get("FB_PAGE_TOKEN")): return False
-    todo=[p for p in posts if p.get("video") and str(state.get(p["id"],"")).startswith("posted") and "FB:"+p["id"] not in state]
-    todo.sort(key=lambda p:p["publish_at"],reverse=True)  # newest first so live reels are never stuck behind backlog
+    now=dt.datetime.now(IST)
+    def fresh(p): return (now-dt.datetime.fromisoformat(p["publish_at"])).total_seconds()<=FB_LIVE_WINDOW_H*3600
+    # only mirror reels that went live on Instagram recently; old ones (backlog) are NOT pushed
+    todo=[p for p in posts if p.get("video") and str(state.get(p["id"],"")).startswith("posted") and "FB:"+p["id"] not in state and fresh(p)]
+    todo.sort(key=lambda p:p["publish_at"])
     changed=False
     for p in todo[:FB_MAX_PER_RUN]:
         if DRY: print("DRY-RUN FB would publish",p["id"]); continue
