@@ -38,6 +38,45 @@ def publish(p):
     r=api(f"/{uid}/media",{"media_type":"CAROUSEL","children":",".join(kids),"caption":p["caption"]},True)
     wait(r["id"])
     return api(f"/{uid}/media_publish",{"creation_id":r["id"]},True)["id"]
+
+# ---- Facebook Page Reels mirror (runs only if FB_PAGE_ID + FB_PAGE_TOKEN secrets exist) ----
+FBG="https://graph.facebook.com/v21.0"
+FB_MAX_PER_RUN=4
+def fbcall(url,params=None,headers=None,post=True):
+    data=urllib.parse.urlencode(params or {}).encode() if post else None
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url,data=data,headers=headers or {}),timeout=120) as r: return json.load(r)
+    except urllib.error.HTTPError as e: raise RuntimeError(e.read().decode())
+def fb_publish(p):
+    pid=os.environ["FB_PAGE_ID"]; tok=os.environ["FB_PAGE_TOKEN"]; base=os.environ["IMG_BASE"].rstrip("/")
+    s=fbcall(f"{FBG}/{pid}/video_reels",{"upload_phase":"start","access_token":tok})
+    vid=s["video_id"]
+    u=fbcall(s["upload_url"],headers={"Authorization":"OAuth "+tok,"file_url":f"{base}/{p['video']}"})
+    if not u.get("success",True): raise RuntimeError("upload failed "+json.dumps(u))
+    for _ in range(36):  # wait for FB to fetch the file
+        st=fbcall(f"{FBG}/{vid}?fields=status&access_token={urllib.parse.quote(tok)}",post=False).get("status",{})
+        ph=st.get("uploading_phase",{}).get("status")
+        if ph=="complete": break
+        if ph=="error": raise RuntimeError("fb upload error "+json.dumps(st)[:300])
+        time.sleep(5)
+    f=fbcall(f"{FBG}/{pid}/video_reels",{"upload_phase":"finish","video_id":vid,"video_state":"PUBLISHED","description":p["caption"],"access_token":tok})
+    if not f.get("success",True): raise RuntimeError("finish failed "+json.dumps(f))
+    return vid
+def fb_mirror(posts,state):
+    if not (os.environ.get("FB_PAGE_ID") and os.environ.get("FB_PAGE_TOKEN")): return False
+    todo=[p for p in posts if p.get("video") and str(state.get(p["id"],"")).startswith("posted") and "FB:"+p["id"] not in state]
+    todo.sort(key=lambda p:p["publish_at"],reverse=True)  # newest first so live reels are never stuck behind backlog
+    changed=False
+    for p in todo[:FB_MAX_PER_RUN]:
+        if DRY: print("DRY-RUN FB would publish",p["id"]); continue
+        try:
+            vid=fb_publish(p); state["FB:"+p["id"]]="posted "+vid; changed=True; print("FB POSTED",p["id"],vid)
+        except Exception as e:
+            if '"code":190' in str(e) or "Error validating access token" in str(e):
+                print("FB TOKEN EXPIRED - stopping FB"); break
+            print("FB FAILED",p["id"],e); state["FB:"+p["id"]]="failed: "+str(e)[:200]; changed=True
+        time.sleep(20)
+    return changed
 def main():
     posts=json.load(open("schedule.json"))   # made by make_schedule.py
     state=json.load(open("state.json")) if os.path.exists("state.json") else {}
@@ -58,5 +97,8 @@ def main():
         done+=1
         if done>=MAX_PER_RUN: break
         time.sleep(60)
+    try:
+        if fb_mirror(posts,state): changed=True
+    except Exception as e: print("FB mirror error",e)
     if changed: json.dump(state,open("state.json","w"),indent=1)
 main()

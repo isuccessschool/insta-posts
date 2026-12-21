@@ -13,6 +13,8 @@ jobs:
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           IMG_BASE: https://raw.githubusercontent.com/${{ github.repository }}/main
       - run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
