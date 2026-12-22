@@ -5,7 +5,7 @@ IST=dt.timezone(dt.timedelta(hours=5,minutes=30))
 G="https://graph.instagram.com/v21.0"
 DRY=os.environ.get("DRY_RUN")=="1"
 MAX_LATE_H=72  # GitHub cron is often delayed by hours; keep a long catch-up window
-MAX_PER_RUN=3
+MAX_PER_RUN=1
 def api(path,params=None,post=False):
     p=dict(params or {}); p["access_token"]=os.environ.get("IG_TOKEN","")
     data=urllib.parse.urlencode(p).encode()
