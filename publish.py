@@ -96,7 +96,7 @@ def main():
             mid=publish(p); state[p["id"]]="posted "+mid; changed=True; print("POSTED",p["id"],mid)
         except Exception as e:
             if "Error validating access token" in str(e) or '"code":190' in str(e):
-                print("TOKEN EXPIRED - keeping posts pending, stopping run"); break
+                print("TOKEN EXPIRED - keeping posts pending, stopping run. API said:",str(e)[:400]); break
             print("FAILED",p["id"],e); state[p["id"]]="failed: "+str(e)[:200]; changed=True
         done+=1
         if done>=MAX_PER_RUN: break
