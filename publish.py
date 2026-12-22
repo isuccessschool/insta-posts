@@ -63,22 +63,31 @@ def fb_publish(p):
     f=fbcall(f"{FBG}/{pid}/video_reels",{"upload_phase":"finish","video_id":vid,"video_state":"PUBLISHED","description":p["caption"],"access_token":tok})
     if not f.get("success",True): raise RuntimeError("finish failed "+json.dumps(f))
     return vid
+FB_FRESH_PER_DAY=2; FB_BACK_PER_DAY=2; FB_GAP_H=4
 def fb_mirror(posts,state):
     if not (os.environ.get("FB_PAGE_ID") and os.environ.get("FB_PAGE_TOKEN")): return False
-    now=dt.datetime.now(IST)
-    def fresh(p): return (now-dt.datetime.fromisoformat(p["publish_at"])).total_seconds()<=FB_LIVE_WINDOW_H*3600
-    # only mirror reels that went live on Instagram recently; old ones (backlog) are NOT pushed
-    todo=[p for p in posts if p.get("video") and str(state.get(p["id"],"")).startswith("posted") and "FB:"+p["id"] not in state and fresh(p)]
-    todo.sort(key=lambda p:p["publish_at"])
-    changed=False
-    for p in todo[:FB_MAX_PER_RUN]:
-        if DRY: print("DRY-RUN FB would publish",p["id"]); continue
+    now=dt.datetime.now(IST); today=now.date().isoformat(); changed=False
+    def age(p): return (now-dt.datetime.fromisoformat(p["publish_at"])).total_seconds()
+    ok=[p for p in posts if p.get("video") and str(state.get(p["id"],"")).startswith("posted") and "FB:"+p["id"] not in state]
+    kinds={"fresh":sorted([p for p in ok if age(p)<=FB_LIVE_WINDOW_H*3600],key=lambda p:p["publish_at"]),
+           "back":sorted([p for p in ok if age(p)>FB_LIVE_WINDOW_H*3600],key=lambda p:p["publish_at"])}
+    caps={"fresh":FB_FRESH_PER_DAY,"back":FB_BACK_PER_DAY}
+    for k,lst in kinds.items():
+        if not lst: continue
+        cnt=state.get("FBCNT:"+k,"")
+        n=int(cnt.split("|")[1]) if cnt.startswith(today+"|") else 0
+        last=state.get("FBLAST:"+k)
+        if n>=caps[k]: continue
+        if last and (now-dt.datetime.fromisoformat(last)).total_seconds()<FB_GAP_H*3600: continue
+        p=lst[0]
+        if DRY: print("DRY-RUN FB would publish",k,p["id"]); continue
         try:
-            vid=fb_publish(p); state["FB:"+p["id"]]="posted "+vid; changed=True; print("FB POSTED",p["id"],vid)
+            vid=fb_publish(p); state["FB:"+p["id"]]="posted "+vid; print("FB POSTED",k,p["id"],vid)
         except Exception as e:
             if '"code":190' in str(e) or "Error validating access token" in str(e):
-                print("FB TOKEN EXPIRED - stopping FB"); break
-            print("FB FAILED",p["id"],e); state["FB:"+p["id"]]="failed: "+str(e)[:200]; changed=True
+                print("FB TOKEN EXPIRED - stopping FB"); return changed
+            print("FB FAILED",p["id"],e); state["FB:"+p["id"]]="failed: "+str(e)[:200]
+        state["FBCNT:"+k]=f"{today}|{n+1}"; state["FBLAST:"+k]=now.isoformat(); changed=True
         time.sleep(20)
     return changed
 def main():
