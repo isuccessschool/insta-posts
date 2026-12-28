@@ -602,8 +602,8 @@
  "FBCNT:fresh": "2026-12-29|1",
  "FBLAST:fresh": "2026-12-29T00:17:31.104608+05:30",
  "FB:CA_R01": "posted 1241309491900809",
- "FBCNT:back": "2026-12-29|1",
- "FBLAST:back": "2026-12-29T00:17:31.104608+05:30",
+ "FBCNT:back": "2026-12-29|2",
+ "FBLAST:back": "2026-12-29T05:15:31.284889+05:30",
  "B3_D72_T": "posted 17925234228545675",
  "B3_D72_P": "posted 18137806462773241",
  "FB:CA_R02": "posted 1488767280078253",
@@ -653,5 +653,6 @@
  "CA_R24": "posted 18021671813752703",
  "GS_T24": "posted 18036603869687109",
  "FB:CA_R24": "posted 1171173995905582",
- "FB:SCI_R02": "posted 1533520115317179"
+ "FB:SCI_R02": "posted 1533520115317179",
+ "FB:CA_R06": "failed: {\"debug_info\":{\"retriable\":false,\"type\":\"FileUrlProcessingError\",\"message\":\"Unable to fetch media from URL, got status code: 503 Service Unavailable\"}}"
 }
