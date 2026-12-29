@@ -657,5 +657,6 @@
  "FB:CA_R06": "failed: {\"debug_info\":{\"retriable\":false,\"type\":\"FileUrlProcessingError\",\"message\":\"Unable to fetch media from URL, got status code: 503 Service Unavailable\"}}",
  "GEO_R24": "posted 18462012376121244",
  "FB:GEO_R24": "posted 1853108570149234",
- "D29_E": "posted 18023309846747272"
+ "D29_E": "posted 18023309846747272",
+ "GS_T25": "posted 18153304399567777"
 }
